@@ -1,119 +1,80 @@
-# Fork of OpenDeck to make it work with Corsair Galleon
+# OpenDeck for Corsair Galleon 100 SD (Linux)
 
-Linux software for your Elgato Stream Deck
+> **This is a fork of [OpenDeck](https://github.com/nekename/OpenDeck) by [nekename](https://github.com/nekename) and [Aman Khanna](https://github.com/amankhanna). All credit for the original software goes to them and their contributors. This fork simply adds support for the Corsair Galleon 100 SD keyboard on Linux.**
 
-![Main menu](.github/readme/mainmenu.png)
-[More screenshots](#showcase)
+---
 
-OpenDeck is a desktop application for using stream controller devices like the Elgato Stream Deck on Linux, Windows, and macOS. OpenDeck supports plugins made for the original Stream Deck SDK, allowing many plugins made for the Elgato software ecosystem to be used, or the [OpenAction](https://openaction.amankhanna.me/) API.
+## What is this?
 
-Only Elgato hardware is officially supported, but plugins are available for support for other hardware vendors.
+OpenDeck is a desktop application for using stream controller devices like the Elgato Stream Deck on Linux, Windows, and macOS. It supports plugins made for the original Stream Deck SDK, allowing many plugins from the Elgato software ecosystem to be used.
 
-> [!TIP]
-> No Stream Deck in front of you? Use OpenDeck with [Tacto](https://tacto.live/) to turn any smartphone into one!
+This fork adds support for the **Corsair Galleon 100 SD** on Linux — specifically the 12 individual LCD screen keys on the device. I am not a developer; I just tinkered with the codebase until I got things working. If you own a Galleon 100 SD and use Linux, this might be useful to you.
 
-If you would like to support development of OpenDeck, consider sponsoring me on [GitHub Sponsors](https://github.com/sponsors/nekename), [Ko-fi](https://ko-fi.com/nekename) or [Liberapay](https://liberapay.com/nekename)! Considering that the power of your Stream Deck comes from the software you use with it, just $5 (only 2.5% of the cost of a Stream Deck+) goes a long way.
+---
 
-Special thanks go to the developers of [Tauri](https://github.com/tauri-apps/tauri), the [elgato-streamdeck](https://github.com/OpenActionAPI/rust-elgato-streamdeck) Rust library, and [Phosphor Icons](https://phosphoricons.com/).
+## What works
 
-### Why use OpenDeck?
+- ✅ All 12 SD keys display custom images set from OpenDeck
+- ✅ Unassigned keys display black (instead of the Corsair firmware default)
+- ✅ Button presses correctly trigger OpenDeck actions
+- ✅ Images persist on the keys (a repaint loop prevents the Corsair firmware from overriding them)
+- ✅ The device is recognised automatically on startup
 
-- **Stream Deck plugins**: OpenDeck supports the majority of the Stream Deck plugins that users of the Elgato ecosystem are already familiar with, unlike other third-party softwares which are much more limited (e.g. streamdeck-ui, StreamController, Boatswain etc).
-- **Cross-platform**: OpenDeck supports Linux alongside Windows and macOS. macOS users also benefit from switching from the first-party Elgato software as OpenDeck can run plugins only built for Windows on Linux and macOS thanks to Wine. Additionally, profile files are easily moveable between platforms with no changes to them necessary.
-- **Feature-packed**: From Multi Actions and Toggle Actions to switching profiles when you switch apps and brightness control, OpenDeck has all the features you'd expect from stream controller software.
-- **Open source**: OpenDeck source code is licensed under the GNU General Public License, allowing anyone to view it and improve it for feature, stability, privacy or security reasons. [Most plugins are open-source, too.](https://marketplace.rivul.us/)
-- **Written in Rust**: The Rust programming language, which OpenDeck is built with alongside TypeScript, is known for its performance, safety and resulting code quality.
+---
+
+## What doesn't work yet
+
+- ❌ **Main display screen** — The large banner screen at the top of the SD panel is not controlled by this software. It continues to show the Corsair default. This screen does not appear to be accessible via the same protocol used by the 12 keys, and would require further reverse engineering to control.
+- ⚠️ **Knobs** — The two knobs are partially detected but not fully implemented. By default they register as button clicks rather than rotary encoders. Every time I tried to properly implement them as encoders, it broke the 12 SD keys. I plan to revisit this in the future, but for now basic functionality is there and the software is fully usable without them.
+
+---
 
 ## Installation
 
-### Linux
+### Requirements
 
-> [!TIP]
-> If you're using a Debian, Ubuntu, Fedora, Fedora Atomic, openSUSE or Arch-based distribution, you can try the automated installation script:
-> ```bash
-> curl -sSL https://raw.githubusercontent.com/nekename/OpenDeck/main/install_opendeck.sh | bash
-> ```
-> The script installs OpenDeck from a released .deb or .rpm file, the AUR, or Flathub, appropriately, and also installs and reloads the appropriate udev subsystem rules. Additionally, you can choose to install Wine and/or Node.js from your distribution during the process.
+- A Debian/Ubuntu-based Linux distribution
+- The Corsair Galleon 100 SD keyboard
 
-- Download the latest release from [GitHub Releases](https://github.com/nekename/OpenDeck/releases/latest).
-	- You should avoid AppImage releases of OpenDeck as they tend to have problems (you should also just avoid AppImages in general).
-	- For users of Arch-based distributions, there are the `opendeck` and `opendeck-bin` AUR packages for the latest release, as well as the `opendeck-git` AUR package for the latest commit on the `main` branch of this repository.
-- Install OpenDeck using your package manager of choice.
-- Install the appropriate udev subsystem rules from [here](https://raw.githubusercontent.com/OpenActionAPI/rust-elgato-streamdeck/main/40-streamdeck.rules):
-	- If you're using a `.deb` or `.rpm` release artifact, this file should be installed automatically.
-	- Otherwise, download and copy it to the correct location with `sudo cp 40-streamdeck.rules /etc/udev/rules.d/`.
-	- In both cases, you will need to reload your udev subsystem rules with `sudo udevadm control --reload-rules && sudo udevadm trigger`.
-- If you intend to use some compiled plugins that are not compiled for Linux, you will need to have [Wine](https://www.winehq.org/) installed on your system. Some plugins may also depend on Wine Mono (which is sometimes, but not always included, in your distro's packaging of Wine).
+### Steps
 
-> [!NOTE]
-> If Flatpak is your only option, OpenDeck is [available from Flathub](https://flathub.org/apps/me.amankhanna.opendeck). Please note that you still need to install the udev subsystem rules as described above. To use Windows and Node.js plugins, you should have Wine or Node.js, respectively, installed natively (the Wine and Node.js Flatpaks are not supported).
+1. Download the latest `.deb` from the [Releases](../../releases) page.
+2. Install it:
+```bash
+   sudo dpkg -i opendeck_*.deb
+```
+3. Install the udev rules so the device is accessible without root:
+```bash
+   sudo cp 40-streamdeck.rules /etc/udev/rules.d/
+   sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+4. Unplug and replug your Galleon 100 SD.
+5. Launch OpenDeck from your application menu.
 
-### Windows
+---
 
-- Download the latest release (`.exe` or `.msi`) from [GitHub Releases](https://github.com/nekename/OpenDeck/releases/latest).
-- Double-click the downloaded file to run the installer.
+## Notes
 
-### macOS
+- The udev rules file (`40-streamdeck.rules`) must include entries for both Corsair Galleon USB product IDs (`0x2b18` and `0x2b0c`). The file included in this repo already has them.
+- This has only been tested on KDE Plasma on a Debian-based distribution. Other desktop environments should work but have not been tested.
+- If you run into issues, try launching OpenDeck from a terminal to see live logs.
 
-- Download the latest release from [GitHub Releases](https://github.com/nekename/OpenDeck/releases/latest).
-- If you downloaded a `.dmg`, open the downloaded disk image and drag the application inside into your Applications folder; otherwise, extract the `.tar.gz` to your Applications folder.
-- Open the installed application. Note: if you receive a warning about OpenDeck being distributed by an unknown developer, *right-click the app in Finder and then click Open* to suppress the warning.
-- If you intend to use plugins that are only compiled for Windows, you will need to have [Wine](https://www.winehq.org/) installed on your system.
+---
 
-## Support
+## Credits
 
-### How do I...?
+All credit for OpenDeck goes to the original developers:
 
-To edit an action's settings, left-click on it to display its *property inspector*. To remove an action, right-click on it and choose "Delete" from the context menu.
+- [nekename](https://github.com/nekename) — original author and maintainer of OpenDeck
+- [Aman Khanna](https://github.com/amankhanna) — co-developer
+- The [Tauri](https://github.com/tauri-apps/tauri) framework
+- The [elgato-streamdeck](https://github.com/OpenActionAPI/rust-elgato-streamdeck) Rust library
+- [Phosphor Icons](https://phosphoricons.com/)
 
-To edit an action's appearance, right-click on it and select "Edit" from the context menu. You can then customise the image and text for each of its states. Left-click on the image to choose an image from your filesystem or right-click on the image to reset it to the plugin-provided default.
+OpenDeck is licensed under the GNU General Public License version 3.0 or later. This fork inherits the same license.
 
-To select another device, or to switch profiles, use the dropdowns in the top right corner. You can organise profiles into folders by prefixing the profile name with the folder name and a forward slash. You can also configure automatically switching to a profile when a specific application's window is active.
+---
 
-To change other options, open Settings. From here, you can also view information about your version of OpenDeck or open the configuration and log directories. To add or remove plugins, visit the Plugins tab.
+## Original README
 
-### Troubleshooting
-
-- Ensure you are running the latest version of OpenDeck, as well as recent versions of related software (e.g. Spotify or OBS).
-- Check the [FAQ](https://github.com/nekename/OpenDeck/wiki/0.-FAQ) and [GitHub Issues](https://github.com/nekename/OpenDeck/issues) to see if there's a fix for your problem already.
-- Check the OpenDeck log file for any important messages. This file should be included with any support request.
-	- You can also run OpenDeck from the terminal to see the logs directly if it's easier than finding the log file or if the log file is empty or missing details.
-	- For issues with plugins, you can also check the plugin's logs (in the same folder, sometimes as well as a file named `plugin.log` or similar in the plugin's own folder).
-	- The log directory can be opened from the settings page of OpenDeck, or alternatively located manually at the paths below:
-		- Linux: `~/.local/share/opendeck/logs/`
-		- Flatpak: `~/.var/app/me.amankhanna.opendeck/data/opendeck/logs/`
-		- Windows: `%appdata%\opendeck\logs\`
-		- macOS: `~/Library/Logs/opendeck/`
-- When trying to run compiled plugins built for Windows on Linux or macOS, please ensure you have the latest version of Wine (and Wine Mono) installed on your system.
-- If your device isn't showing up, ensure you have the correct permissions to access it (e.g. on Linux, installing udev subsystem rules and restarting your system), and that you have restarted OpenDeck since connecting it.
-
-### Support forums
-
-- [Discord](https://discord.gg/26Nf8rHvaj)
-- [Matrix](https://matrix.to/#/#opendeck:matrix.org)
-- [GitHub Issues](https://github.com/nekename/OpenDeck/issues)
-
-### Building from source / contributing
-
-> [!TIP]
-> The development guide for agents present in [AGENTS.md](AGENTS.md) also serves as a useful introduction to the codebase for humans.
-
-You'll need to ensure that all of the [prerequisites for building a Tauri application](https://tauri.app/start/prerequisites) are satisfied to build OpenDeck, as well as making sure that [Deno](https://deno.com/) is installed. On Linux, you'll also need `libudev` and `libdbus` installed for your distribution. After running `deno install`, you can use `deno task tauri dev` and `deno task tauri build` to work with OpenDeck.
-
-Before each commit, please ensure that all of the following are completed:
-1. Rust code has been linted using `cargo clippy` and it discovers no violations
-2. Rust code has been formatted using `cargo fmt`
-3. TypeScript code has been checked using `deno check` and linted using `deno lint` and they discover no violations
-4. Svelte code has been linted using `deno task check` and it discovers no violations
-5. Frontend code has been formatted using `deno fmt --unstable-component`
-
-When submitting contributions, please adhere to the [Conventional Commits specification](https://conventionalcommits.org/) for commit messages. You will also need to [sign your commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits). Feel free to reach out on the support channels above for guidance when contributing!
-
-OpenDeck is licensed under the GNU General Public License version 3.0 or later. For more details, see the LICENSE.md file.
-
-## Showcase
-
-![Main menu](.github/readme/mainmenu.png)
-![Multi action](.github/readme/multiaction.png)
-![Plugins](.github/readme/plugins.png)
-![Profiles](.github/readme/profiles.png)
+For full documentation on OpenDeck features, plugin support, and other supported devices, see the [original OpenDeck repository](https://github.com/nekename/OpenDeck).
