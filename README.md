@@ -1,4 +1,4 @@
-# OpenDeck
+# Fork of OpenDeck to make it work with Corsair Galleon
 
 Linux software for your Elgato Stream Deck
 
